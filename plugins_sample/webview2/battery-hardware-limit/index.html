@@ -1212,13 +1212,15 @@
 
         const keepaliveWatcherDef = {
           id: 'battery-limit-gate-keepalive',
-          name: '门控持续保持心跳 (Pin & Keep-Alive，仅接电源时生效)',
+          name: '门控漂移自愈心跳 (仅接电源且意外恢复充电时断言，阈值悬停零写入)',
           plugin_id: 'battery-hardware-limit',
           enabled: isEnabled && STATE.mode === 'pin',
           cooldown_ms: Number(STATE.keepaliveIntervalMs) || 4000,
           condition: {
             type: 'telemetry',
-            is_ac_online: true
+            is_ac_online: true,
+            is_charging: true,
+            battery_level_gte: Math.max(1, STATE.currentTarget - 1)
           },
           actions: [
             {
